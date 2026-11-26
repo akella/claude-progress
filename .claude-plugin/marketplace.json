@@ -1,0 +1,13 @@
+{
+  "name": "claude-progress",
+  "owner": {
+    "name": "akella"
+  },
+  "plugins": [
+    {
+      "name": "render-progress",
+      "source": "./"
+    }
+  ],
+  "description": "Live progress bars above the Claude Code prompt for long jobs, with a notification when each ends"
+}

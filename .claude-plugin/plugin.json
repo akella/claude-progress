@@ -1,0 +1,12 @@
+{
+  "name": "render-progress",
+  "version": "0.1.0",
+  "description": "A live bar above the prompt for each long job in ~/.claude/progress, and a desktop and phone notification when one finishes, fails, dies or stalls",
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "repository": "https://github.com/akella/claude-progress",
+  "author": {
+    "name": "akella",
+    "url": "https://github.com/akella"
+  }
+}
