@@ -42,6 +42,9 @@ const pace = (ms: number) => (ms < 10_000 ? `${(ms / 1000).toFixed(1)} s` : span
 /** the folder, and this machine's name (whose processes can be asked after): set as the session starts */
 let dir = ''
 let host = ''
+/** each running job's recent writes (when, how far), for its pace now: a stall a while back shouldn't hold the estimate down */
+const recent = new Map<string, [number, number][]>()
+const WINDOW = 3 * 60_000
 
 
 // what the folder says now, each job's state worked out
@@ -61,7 +64,13 @@ async function look($: EngineInterface, now: number) {
     const startedAt = r.startedAt ?? now
     const since = r.updatedAt ?? now
     const steps = done - (r.startDone ?? 0)
-    const each = steps > 0 ? (since - startedAt) / steps : undefined
+    const id = r.id ?? f.name.slice(0, -5)
+    // the pace over the last few minutes, once there are three steps in them; till then, over the whole job
+    const seen = (recent.get(id) ?? []).filter(([t, d]) => t > since - WINDOW && d <= done)
+    if (!seen.length || seen[seen.length - 1]![1] !== done) seen.push([since, done])
+    recent.set(id, seen)
+    const [t0, d0] = seen[0]!
+    const each = done - d0 >= 3 ? (since - t0) / (done - d0) : steps > 0 ? (since - startedAt) / steps : undefined
     let state: Job['state'] = r.status === 'done' ? 'done' : r.status === 'failed' ? 'failed' : 'running'
     if (state === 'running') {
       // gone without a word (killed, crashed): only a process of this machine can be asked after
@@ -73,7 +82,7 @@ async function look($: EngineInterface, now: number) {
       if (state === 'running' && now - since > stall) state = 'stalled'
     }
     const left = state === 'running' && each !== undefined ? Math.max(0, (total - done) * each - (now - since)) : undefined
-    out.push({ id: r.id ?? f.name.slice(0, -5), title: r.title ?? r.id, unit: r.unit ?? 'steps', done, total, state, each, left, since, startedAt, note: r.note ?? '' })
+    out.push({ id, title: r.title ?? r.id, unit: r.unit ?? 'steps', done, total, state, each, left, since, startedAt, note: r.note ?? '' })
   }
   return out.sort((a, b) => b.startedAt - a.startedAt)
 }

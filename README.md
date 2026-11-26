@@ -14,7 +14,7 @@ p.finish("30 MB"); // or p.fail("why")
 ```
 
 From a shell: `node ~/.claude/progress/progress.mjs <id> <done> <total> [title]`, then `... <id> finish`.
-A job whose process is gone shows as died; one with no step for ten steps' time (at least five minutes) as stalled.
+The time left is from the pace of the last few minutes. A job whose process is gone shows as died; one with no step for ten steps' time (at least five minutes) as stalled.
 
 `/progress` lists the jobs; `/progress clear` removes the finished ones.
 
